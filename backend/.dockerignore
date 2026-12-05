@@ -1,0 +1,10 @@
+node_modules
+.env
+.git
+build
+.env.*
+*.log
+dist
+.gitignore
+Dockerfile
+.dockerignore
