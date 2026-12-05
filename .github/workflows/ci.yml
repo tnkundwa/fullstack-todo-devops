@@ -1,0 +1,53 @@
+name: Infra CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # STEP 2: Verify both Dockerfiles build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t client ./client
+      - run: docker build -t backend ./backend
+
+  # STEP 3a: Terraform Static Checks
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  # STEP 3b: Kubernetes Validation (Ephemeral Kind Cluster)
+  k8s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+      - run: kubectl apply --dry-run=server -f ./k8s/
+
+  # STEP 4: CD to Local Runner on Merge to Main
+  deploy:
+    needs: [docker, terraform, k8s]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/client:latest ./client
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/backend:latest ./backend
+          docker push ${{ secrets.DOCKER_USERNAME }}/client:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/backend:latest
+      - run: |
+          kubectl apply -f ./k8s/
+          kubectl rollout status deployment
