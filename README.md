@@ -1,38 +1,26 @@
-# Todo App
+# Fullstack Todo App — DevOps & Containerization Pipeline
 
-This is a full-stack todo application used as a Docker challenge. Your job is to containerize it.
+A full-stack Todo application built with React (Vite) and Node.js (Express), containerized with Docker and automated end-to-end using GitHub Actions, Kubernetes, and Terraform.
 
-**Read this file first to understand the app, then open `CHALLENGE.md` to get started.**
+## Architecture Overview
 
----
-
-## Application Architecture
-
-![image](./todoArchitecture.png)
-
-The app has two parts:
-
-- **Frontend** — a React app built with [Vite](https://vitejs.dev/)
-- **Backend** — a Node.js/Express API
-
-When packaged for production, the frontend is compiled into static HTML, CSS, and JS and bundled with the backend, which serves it as static assets. There is no server-side rendering.
-
-During development, the frontend and backend run as separate services because they need different dev tools — Vite for the React app and [nodemon](https://nodemon.io/) for the backend.
+* **Frontend (`client/`):** React single-page application built with Vite. In production, static assets (`HTML`, `CSS`, `JS`) are compiled and served directly by the Express backend.
+* **Backend (`backend/`):** RESTful Node.js/Express API with a persistence layer supporting both SQLite (local/dev) and MySQL (production).
+* **Containerization (`compose.yml`):** Multi-stage Dockerfiles for optimized production images and a local Docker Compose stack for development and testing.
+* **Orchestration & IaC (`k8s/`, `terraform/`):** Kubernetes manifests for cluster deployment and Terraform configurations for provisioning cloud infrastructure.
+* **CI/CD (`.github/`):** Automated workflows to lint, test, build Docker images, push to a container registry, and deploy.
 
 ---
 
 ## Project Structure
 
-```
-├── client/         # React frontend (Vite)
-├── backend/        # Node.js/Express API
+```text
+├── .github/                # GitHub Actions CI/CD workflows
+├── backend/                # Node.js/Express API
 │   └── src/
-│       └── persistence/   # Database layer (supports SQLite and MySQL)
-├── .npmrc          # npm configuration
-```
-
----
-
-## The Challenge
-
-See [`CHALLENGE.md`](./CHALLENGE.md) for the full challenge instructions and learning objectives.
+│       └── persistence/    # Database layer (SQLite & MySQL)
+├── client/                 # React frontend (Vite)
+├── k8s/                    # Kubernetes deployment & service manifests
+├── terraform/              # Infrastructure-as-Code configurations
+├── compose.yml             # Multi-container Docker Compose setup
+└── todoArchitecture.png    # System architecture diagram
